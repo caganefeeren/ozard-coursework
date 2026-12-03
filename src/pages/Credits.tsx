@@ -13,11 +13,11 @@ const earnIcon: Record<string, { bg: string; path: string; color: string }> = {
 };
 
 export default function Credits() {
-  const { progress, unlockCourse } = useProgress();
+  const { progress, streak, unlockCourse } = useProgress();
   const [copied, setCopied] = useState(false);
   const price = rules.coursePrice;
   const pct = Math.min(100, Math.round((progress.credits / price) * 100));
-  const unlockable = courses.filter((c) => c.status === 'ready');
+  const unlockable = courses.filter((c) => c.status !== 'soon');
 
   const copyInvite = async () => {
     try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#/kayit?davet=${encodeURIComponent('ozard')}`); } catch { /* clipboard can be blocked; still show feedback */ }
@@ -51,7 +51,7 @@ export default function Credits() {
                   </span>
                   <span style={{ flex: '1 1 180px' }}>
                     <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{e.title}</span>
-                    <span className="muted" style={{ fontSize: 13 }}>{e.id === 'streak' ? `${e.detail} Şu an ${progress.streak % 7 || 7} / 7.` : e.detail}</span>
+                    <span className="muted" style={{ fontSize: 13 }}>{e.id === 'streak' ? `${e.detail} Şu an ${streak % 7} / 7.` : e.detail}</span>
                   </span>
                   {e.id === 'invite' && (
                     <button className={`btn chunk ${copied ? '' : 'btn-chunk-light'}`} style={{ height: 38, fontSize: 13, ...(copied ? { background: '#EAF7EF', color: 'var(--green-dark)' } : {}) }} onClick={(ev) => { ev.preventDefault(); copyInvite(); }}>
@@ -79,7 +79,7 @@ export default function Credits() {
               return (
                 <div key={c.id} style={{ display: 'flex', alignItems: 'center', gap: 14, border: '2px solid #E5E5E5', borderRadius: 18, padding: '12px 14px' }}>
                   <span style={{ flex: 'none', width: 34, height: 44, borderRadius: '4px 9px 9px 4px', background: c.color, boxShadow: 'inset 3px 0 0 rgba(0,0,0,0.15)' }} />
-                  <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{c.code}</span><span className="muted" style={{ fontSize: 13 }}>{c.name}</span></span>
+                  <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{c.code}</span><span className="muted" style={{ fontSize: 13 }}>{c.name}{c.status === 'january' ? ' · Ocak’ta açılır' : ''}</span></span>
                   {owned
                     ? <span className="btn" style={{ height: 42, background: '#EAF7EF', color: 'var(--green-dark)', fontWeight: 600 }}>Açık</span>
                     : <button className={`btn chunk ${can ? 'btn-chunk-dark' : ''}`} style={{ height: 42 }} disabled={!can} onClick={() => unlockCourse(c.id)}>

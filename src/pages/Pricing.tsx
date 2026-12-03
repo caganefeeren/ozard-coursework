@@ -19,14 +19,12 @@ const faq = [
   ['Abonelik kendiliğinden yenilenir mi?', 'Aylık plan her ay yenilenir. Yenilemeden önce iptal edersen erişimin ödediğin dönemin sonuna kadar sürer.'],
   ['Tek sınav aldım, Premium’a geçebilir miyim?', 'Evet. Ödediğin tutar Premium fiyatından düşülür.'],
   ['Kredilerle ders açabilir miyim?', 'Evet. Çıkmış sınav ya da syllabus yükleyerek, arkadaşını davet ederek ve serini koruyarak kredi kazanırsın. 20 krediyle bir dersi o dönem için açarsın.'],
-  ['İade var mı?', '[İADE KOŞULLARI]'],
+  ['Ne zaman ödeyebilirim?', 'Ödeme Ocak finallerinden önce açılıyor. O zamana kadar Koç MATH 106’nın açık dersleri ücretsiz. İade koşulları Ozard’ın iade sayfasında: ozard.ai/refunds.'],
 ];
 
 export default function Pricing() {
   const [term, setTerm] = useState(true);
   const [count, setCount] = useState(2);
-  const [code, setCode] = useState('');
-  const [codeMsg, setCodeMsg] = useState('');
   const rec = recommendation[count];
 
   return (
@@ -34,7 +32,7 @@ export default function Pricing() {
       <section className="center" style={{ padding: '80px 24px 0' }}>
         <p className="eyebrow">Ozard Sınav</p>
         <h1 className="h-1" style={{ marginTop: 14 }}>Kaç dersin varsa,<br />o kadar öde.</h1>
-        <p className="lead" style={{ maxWidth: 520, margin: '18px auto 0' }}>Her planda aynı araçlar. Fiyatlar her üniversitede aynı.</p>
+        <p className="lead" style={{ maxWidth: 520, margin: '18px auto 0' }}>Her planda aynı araçlar. Fiyatlar her üniversitede aynı. Ödeme Ocak’ta açılıyor; o zamana kadar açık dersler ücretsiz.</p>
         <div className="seg" role="group" aria-label="Ödeme dönemi" style={{ marginTop: 28 }}>
           <button aria-pressed={term} onClick={() => setTerm(true)}>Dönemlik</button>
           <button aria-pressed={!term} onClick={() => setTerm(false)}>Aylık</button>
@@ -55,7 +53,7 @@ export default function Pricing() {
                 <p className="serif" style={{ margin: '18px 0 0', fontSize: 46, lineHeight: 1 }}>{price}</p>
                 <p style={{ margin: '6px 0 0', fontSize: 14, opacity: 0.7 }}>{per}</p>
                 <p style={{ margin: '16px 0 0', fontSize: 14, lineHeight: 1.55, opacity: 0.85, flexGrow: 1 }}>{t.desc}</p>
-                <Link to="/kayit" className={`btn ${t.best ? 'btn-oz' : 'btn-dark'}`} style={{ marginTop: 22 }}>{t.id === 'single' ? 'Sınav seç' : t.name}</Link>
+                <Link to="/kayit" className={`btn ${t.best ? 'btn-oz' : 'btn-dark'}`} style={{ marginTop: 22 }}>Ücretsiz başla</Link>
               </div>
             );
           })}
@@ -100,13 +98,9 @@ export default function Pricing() {
         <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'space-between', borderRadius: 22, padding: 28, background: '#F5F8FC' }}>
           <div style={{ flex: '1 1 360px' }}>
             <p style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>Devlet üniversitesindeysen</p>
-            <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Kulübünden ya da kampüs elçimizden aldığın kodu gir.</p>
+            <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Herkese aynı fiyat, devlet üniversitelerine ek indirim kodu.</p>
           </div>
-          <form style={{ display: 'flex', gap: 8, flex: '1 1 340px', maxWidth: 440 }} onSubmit={(e) => { e.preventDefault(); setCodeMsg(code ? `“${code}” ödeme ekranında uygulanacak: [İNDİRİM ORANI]` : ''); }}>
-            <label style={{ flex: 1 }}><span className="sr-only">İndirim kodu</span><input className="input" value={code} onChange={(e) => { setCode(e.target.value); setCodeMsg(''); }} placeholder="İndirim kodu" style={{ height: 48 }} /></label>
-            <button className="btn btn-dark" type="submit">Uygula</button>
-          </form>
-          {codeMsg && <p style={{ margin: 0, width: '100%', fontSize: 14, color: '#166534' }}>{codeMsg}</p>}
+          <p style={{ margin: 0, flex: '1 1 340px', maxWidth: 440, fontSize: 14, lineHeight: 1.6, color: 'var(--muted)' }}>Ödeme açıldığında devlet üniversiteleri için indirim kodlarını kulüpler ve kampüs elçileri üzerinden dağıtacağız. Haber almak için <a href="mailto:help@ozard.ai?subject=Ozard%20S%C4%B1nav%20indirim%20kodu" style={{ color: 'var(--blue)', textDecoration: 'none' }}>help@ozard.ai</a>.</p>
         </div>
       </section>
 

@@ -124,7 +124,7 @@ export default function Home() {
         <div style={{ marginTop: 48, display: 'flex', justifyContent: 'center', gap: 22, overflowX: 'auto', padding: '10px 24px 24px' }}>
           {featured.map((c, i) => (
             <div key={c.id} style={{ flex: 'none' }}>
-              <Cover code={c.code} name={c.uni === 'koc' ? 'Koç' : c.uni === 'bogazici' ? 'Boğaziçi' : 'İTÜ'} status={statusLabel[c.status]} color={c.color} to={c.status === 'ready' ? `/ders/${c.id}` : '/dersler'} rotate={[-3, 2, -1, 3, -2, 2][i % 6]} />
+              <Cover code={c.code} name={c.uni === 'koc' ? 'Koç' : c.uni === 'bogazici' ? 'Boğaziçi' : 'İTÜ'} status={statusLabel[c.status]} color={c.color} to={`/ders/${c.id}`} rotate={[-3, 2, -1, 3, -2, 2][i % 6]} />
             </div>
           ))}
         </div>

@@ -36,17 +36,17 @@ const c = (uni: UniId, code: string, name: string, status: CourseStatus, color =
 
 export const courses: Course[] = [
   c('koc', 'MATH 106', 'Calculus', 'ready', '#2E7D4F', '20+ çıkmış sınav'),
-  c('koc', 'PHYS 101', 'General Physics I', 'ready', '#E8892B', '20+ çıkmış sınav'),
-  c('koc', 'MATH 107', 'Linear Algebra', 'ready', '#3E8EDB', '20+ çıkmış sınav'),
-  c('koc', 'ECON 101', 'Introduction to Microeconomics', 'ready', '#8E99A6', '14 çıkmış sınav'),
-  c('koc', 'MATH 101', 'Finite Mathematics', 'soon'),
-  c('koc', 'MATH 102', 'Calculus', 'soon'),
-  c('koc', 'MATH 203', 'Multivariable Calculus', 'soon'),
-  c('koc', 'MATH 204', 'Differential Equations', 'soon'),
-  c('koc', 'MATH 202', 'Statistics for Social Sciences', 'soon'),
-  c('koc', 'ENGR 201', 'Statistics for Engineers', 'soon'),
-  c('koc', 'COMP 125', 'Programming with Python', 'soon'),
-  c('koc', 'PHYS 102', 'General Physics II', 'soon'),
+  c('koc', 'PHYS 101', 'General Physics I', 'january', '#E8892B', '20+ çıkmış sınav'),
+  c('koc', 'MATH 107', 'Linear Algebra', 'january', '#3E8EDB', '20+ çıkmış sınav'),
+  c('koc', 'ECON 101', 'Introduction to Microeconomics', 'january', '#8E99A6', '14 çıkmış sınav'),
+  c('koc', 'MATH 101', 'Finite Mathematics', 'soon', undefined, '11 çıkmış sınav'),
+  c('koc', 'MATH 102', 'Calculus', 'soon', undefined, '9 çıkmış sınav'),
+  c('koc', 'MATH 203', 'Multivariable Calculus', 'soon', undefined, '9 çıkmış sınav'),
+  c('koc', 'MATH 204', 'Differential Equations', 'soon', undefined, '10 çıkmış sınav'),
+  c('koc', 'MATH 202', 'Statistics for Social Sciences', 'soon', undefined, '8 çıkmış sınav'),
+  c('koc', 'ENGR 201', 'Statistics for Engineers', 'soon', undefined, '6 örnek sınav'),
+  c('koc', 'COMP 125', 'Programming with Python', 'soon', undefined, '4 çıkmış sınav'),
+  c('koc', 'PHYS 102', 'General Physics II', 'soon', undefined, '4 çıkmış sınav'),
   c('koc', 'ECON 102', 'Introduction to Macroeconomics', 'soon'),
   c('koc', 'ECON 201', 'Microeconomics', 'soon'),
   c('bogazici', 'MATH 101', 'Calculus I', 'january', '#7C6CF0'),
@@ -54,7 +54,7 @@ export const courses: Course[] = [
 ];
 
 export const statusLabel: Record<CourseStatus, string> = {
-  ready: 'Final hazır',
+  ready: 'İlk dersler açık',
   january: 'Ocak’ta hazır',
   soon: 'Yakında',
 };
@@ -118,25 +118,25 @@ export const math106Packs: ExamPack[] = [
 
 /* ---------- Learning path (Brilliant-style map) ---------- */
 
-export type NodeState = 'done' | 'current' | 'locked';
-export interface PathNode { title: string; state: NodeState; exam?: boolean; lessonId?: string }
+/** A node is playable when it has a lessonId; the others are shown as coming soon. */
+export interface PathNode { title: string; exam?: boolean; lessonId?: string }
 export interface PathUnit { label: string; title: string; meta: string; color: string; nodes: PathNode[] }
 
 export const math106FinalPath: PathUnit[] = [
-  { label: 'ÜNİTE 1', title: 'Türev, hızlı tekrar', meta: 'Midterm konuları · 2 ders', color: '#22A35A',
-    nodes: [{ title: 'Limit ve türev', state: 'done' }, { title: 'Türev uygulamaları', state: 'done' }] },
-  { label: 'ÜNİTE 2', title: 'İntegral teknikleri', meta: 'Finallerin büyük kısmı · 4 ders', color: '#4E9BF0',
+  { label: 'ÜNİTE 1', title: 'Türev, hızlı tekrar', meta: 'Midterm konuları', color: '#22A35A',
+    nodes: [{ title: 'Limit ve türev' }, { title: 'Türev uygulamaları' }] },
+  { label: 'ÜNİTE 2', title: 'İntegral teknikleri', meta: 'Finallerin büyük kısmı', color: '#4E9BF0',
     nodes: [
-      { title: 'Değişken değiştirme', state: 'done' },
-      { title: 'Belirli integral', state: 'done' },
-      { title: 'Kısmi integrasyon', state: 'current', lessonId: 'kismi-integrasyon' },
-      { title: 'Kısmi kesirler', state: 'locked' },
-      { title: 'Ünite provası', state: 'locked', exam: true },
+      { title: 'Değişken değiştirme' },
+      { title: 'Belirli integral' },
+      { title: 'Kısmi integrasyon', lessonId: 'kismi-integrasyon' },
+      { title: 'Kısmi kesirler' },
+      { title: 'Ünite provası', exam: true },
     ] },
-  { label: 'ÜNİTE 3', title: 'İntegral uygulamaları', meta: 'Alan, hacim, yay uzunluğu · 2 ders', color: '#9AA3AE',
+  { label: 'ÜNİTE 3', title: 'İntegral uygulamaları', meta: 'Alan, hacim, yay uzunluğu', color: '#7C6CF0',
     nodes: [
-      { title: 'Eğriler arası alan', state: 'locked' },
-      { title: 'Hacim', state: 'locked' },
-      { title: 'Final provası · Spring 2024', state: 'locked', exam: true },
+      { title: 'Eğriler arası alan' },
+      { title: 'Hacim' },
+      { title: 'Final provası · Spring 2024', exam: true },
     ] },
 ];

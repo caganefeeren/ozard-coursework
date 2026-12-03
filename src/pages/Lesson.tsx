@@ -13,7 +13,7 @@ const Expr = ({ parts }: { parts: ExprPart[] }) => (
 export default function Lesson() {
   const { lessonId } = useParams();
   const lesson = findLesson(lessonId);
-  const { progress, addXp, completeLesson } = useProgress();
+  const { progress, streak, addXp, finishLesson } = useProgress();
 
   const [step, setStep] = useState(-1);
   const [sel, setSel] = useState<number | null>(null);
@@ -22,7 +22,8 @@ export default function Lesson() {
   const [hint, setHint] = useState(false);
   const [flipped, setFlipped] = useState<number[]>([]);
   const [earned, setEarned] = useState(0);
-  const [misses, setMisses] = useState(0);
+  const [missedSteps, setMissedSteps] = useState<number[]>([]);
+  const [result, setResult] = useState<{ streak: number; bonus: number } | null>(null);
 
   if (!lesson) {
     return <div className="narrow section center"><p className="h-3">Ders bulunamadı.</p><Link to="/yol/koc-math106" className="btn btn-oz" style={{ marginTop: 16 }}>Yola dön</Link></div>;
@@ -38,17 +39,17 @@ export default function Lesson() {
   const check = () => {
     if (sel == null) return;
     setChecked(true);
-    if (sel !== cur.correct) setMisses((m) => m + 1);
+    if (sel !== cur.correct && !missedSteps.includes(step)) setMissedSteps([...missedSteps, step]);
   };
   const advance = () => {
     if (!correct) { setSel(null); setChecked(false); setFirstTry(false); return; }
     const gain = firstTry ? xpRules.firstTry : xpRules.retry;
     setEarned((e) => e + gain);
     addXp(gain);
-    if (step === n - 1) completeLesson(lesson.id, misses);
+    if (step === n - 1) setResult(finishLesson(lesson.id, missedSteps));
     setStep(step + 1); setSel(null); setChecked(false); setFirstTry(true); setHint(false); setFlipped([]);
   };
-  const restart = () => { setStep(-1); setSel(null); setChecked(false); setFirstTry(true); setHint(false); setFlipped([]); setEarned(0); setMisses(0); };
+  const restart = () => { setStep(-1); setSel(null); setChecked(false); setFirstTry(true); setHint(false); setFlipped([]); setEarned(0); setMissedSteps([]); setResult(null); };
 
   return (
     <div className="app" style={{ background: '#F3F7FC' }}>
@@ -60,7 +61,7 @@ export default function Lesson() {
           <div className="progress" aria-label={`İlerleme ${Math.max(0, Math.min(step, n))} / ${n}`}>
             {lesson.steps.map((_, i) => <span key={i} className={i < step || isDone || (i === step && correct) ? 'on' : ''} />)}
           </div>
-          <span title="Seri" style={{ display: 'flex', gap: 4, alignItems: 'center', fontWeight: 700, color: 'var(--orange)' }}><FlameIcon size={16} />{progress.streak}</span>
+          <span title="Seri" style={{ display: 'flex', gap: 4, alignItems: 'center', fontWeight: 700, color: 'var(--orange)' }}><FlameIcon size={16} />{result?.streak ?? streak}</span>
           <Link to="/kredi" title="Kredi" style={{ display: 'flex', gap: 4, alignItems: 'center', fontWeight: 700, color: 'var(--blue)', textDecoration: 'none' }}><CoinIcon size={15} />{progress.credits}</Link>
         </header>
 
@@ -73,7 +74,7 @@ export default function Lesson() {
               <p className="lead" style={{ maxWidth: 340, fontSize: 15 }}>{lesson.intro}</p>
               <div style={{ display: 'flex', gap: 8, fontSize: 13 }}>
                 <span style={{ padding: '8px 12px', borderRadius: 999, background: '#F5F8FC', color: 'var(--muted)' }}>+{n * xpRules.firstTry} XP</span>
-                <span style={{ padding: '8px 12px', borderRadius: 999, background: '#FFF6EA', color: '#C76A12' }}>{progress.streak} günlük seri</span>
+                {streak > 0 && <span style={{ padding: '8px 12px', borderRadius: 999, background: '#FFF6EA', color: '#C76A12' }}>{streak} günlük seri</span>}
               </div>
             </main>
             <footer className="sheet"><button className="btn btn-chunk-dark chunk btn-block" style={{ height: 54 }} onClick={() => setStep(0)}>Başla</button></footer>
@@ -153,14 +154,14 @@ export default function Lesson() {
               <h2 className="serif" style={{ margin: '16px 0 0', fontSize: 34 }}>{lesson.title} tamam.</h2>
               <div style={{ marginTop: 22, width: '100%', maxWidth: 340, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 8 }}>
                 <div style={{ padding: '14px 8px', borderRadius: 16, background: '#F5F8FC' }}><p className="serif" style={{ margin: 0, fontSize: 26 }}>+{earned}</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>XP</p></div>
-                <div style={{ padding: '14px 8px', borderRadius: 16, background: '#FFF6EA' }}><p className="serif" style={{ margin: 0, fontSize: 26, color: '#C76A12' }}>{progress.streak}</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>günlük seri</p></div>
-                <div style={{ padding: '14px 8px', borderRadius: 16, background: '#EEF5FE' }}><p className="serif" style={{ margin: 0, fontSize: 26, color: '#1D63B8' }}>{7 - (progress.streak % 7 || 7) || 7} gün</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>sonra +3 kredi</p></div>
+                <div style={{ padding: '14px 8px', borderRadius: 16, background: '#FFF6EA' }}><p className="serif" style={{ margin: 0, fontSize: 26, color: '#C76A12' }}>{result?.streak ?? streak}</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>günlük seri</p></div>
+                <div style={{ padding: '14px 8px', borderRadius: 16, background: '#EEF5FE' }}>{result?.bonus ? <><p className="serif" style={{ margin: 0, fontSize: 26, color: '#1D63B8' }}>+{result.bonus}</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>seri kredisi</p></> : <><p className="serif" style={{ margin: 0, fontSize: 26, color: '#1D63B8' }}>{7 - ((result?.streak ?? 0) % 7)} gün</p><p className="muted" style={{ margin: '2px 0 0', fontSize: 12 }}>sonra +3 kredi</p></>}</div>
               </div>
-              <p className="lead" style={{ fontSize: 14 }}>{misses ? `Yanlış yaptığın ${misses} adım karta dönüştü; yarın tekrar karşına çıkacak.` : 'Hiç hata yok. Bu tip finalde çıkarsa hazırsın.'}</p>
+              <p className="lead" style={{ fontSize: 14 }}>{missedSteps.length ? `Yanlış yaptığın ${missedSteps.length} adım karta dönüştü. Tekrar sekmesinde seni bekliyor.` : 'Hiç hata yok. Bu tip finalde çıkarsa hazırsın.'}</p>
             </main>
             <footer className="sheet">
-              <Link to={exitTo} className="btn btn-chunk-dark chunk btn-block" style={{ height: 54 }}>Yola dön · sıradaki: {lesson.next}</Link>
-              <button className="btn btn-chunk-light chunk btn-block" style={{ height: 50 }} onClick={restart}>Baştan çöz</button>
+              <Link to={exitTo} className="btn btn-chunk-dark chunk btn-block" style={{ height: 54 }}>Yola dön</Link>
+              {missedSteps.length > 0 ? <Link to="/tekrar" className="btn btn-chunk-light chunk btn-block" style={{ height: 50 }}>Kartları şimdi tekrar et</Link> : <button className="btn btn-chunk-light chunk btn-block" style={{ height: 50 }} onClick={restart}>Baştan çöz</button>}
             </footer>
           </>
         )}

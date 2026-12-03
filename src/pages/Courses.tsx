@@ -33,7 +33,7 @@ export default function Courses() {
           <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '40px 24px', justifyItems: 'center' }}>
             {list.map((c, i) => (
               <Cover key={c.id} code={c.code} name={c.name} status={statusLabel[c.status]} color={c.color} soon={c.status === 'soon'}
-                to={c.status === 'ready' ? `/ders/${c.id}` : '/katki'} rotate={[-2, 1, -1, 2, 0][i % 5]} />
+                to={`/ders/${c.id}`} rotate={[-2, 1, -1, 2, 0][i % 5]} />
             ))}
           </div>
         ) : (

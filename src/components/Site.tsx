@@ -1,3 +1,4 @@
+import { useProgress } from '../state/progress';
 import { Link, NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import mascotUrl from '../assets/mascot.svg';
@@ -18,8 +19,7 @@ export function Nav({ tone = 'light' }: { tone?: 'light' | 'sky' }) {
           <NavLink to="/katki">Ders öner</NavLink>
         </div>
         <div className="nav-actions">
-          <Link to="/kayit" className={`btn ${sky ? 'btn-ghost-sky' : 'btn-outline'}`}>Giriş yap</Link>
-          <Link to="/kayit" className="btn btn-oz">Başla</Link>
+          <NavCta />
         </div>
       </div>
     </nav>
@@ -49,9 +49,9 @@ export function Footer() {
           </div>
           <div className="footer-col">
             <p className="eyebrow">Yasal</p>
-            <Link to="/">Gizlilik</Link>
-            <Link to="/">Koşullar</Link>
-            <Link to="/">KVKK</Link>
+            <a href="https://ozard.ai/privacy" target="_blank" rel="noreferrer">Gizlilik</a>
+            <a href="https://ozard.ai/terms" target="_blank" rel="noreferrer">Koşullar</a>
+            <a href="https://ozard.ai/kvkk" target="_blank" rel="noreferrer">KVKK</a>
           </div>
         </div>
       </div>
@@ -78,4 +78,12 @@ export function Cover({ code, name, status, color, soon, to, rotate = 0 }: { cod
       <span className="status">{status}</span>
     </Link>
   );
+}
+
+/** No accounts yet: returning users (setup saved on this device) go straight to their path. */
+function NavCta() {
+  const { progress } = useProgress();
+  return progress.uni
+    ? <Link to={progress.courses.includes('koc-math106') || !progress.courses[0] ? '/yol/koc-math106' : `/ders/${progress.courses[0]}`} className="btn btn-oz">Kaldığın yer</Link>
+    : <Link to="/kayit" className="btn btn-oz">Başla</Link>;
 }

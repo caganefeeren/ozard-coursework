@@ -19,13 +19,20 @@ npm run preview    # serve the build
 |---|---|
 | `#/` | Home (ozard.ai look: sky hero, mascot, feature cards, course notebooks) |
 | `#/dersler` | Course catalogue per university, as notebook covers |
-| `#/ders/koc-math106` | Course page: exam tabs, topics, past exams |
+| `#/ders/koc-math106` | Course page: exam tabs, topics, past exams. Other courses show an honest "being prepared" page |
 | `#/yol/koc-math106` | Learning path (Brilliant-style map of lessons) |
 | `#/pratik/kismi-integrasyon` | Practice lesson: 6 steps, instant feedback, exam mode at the end |
 | `#/kredi` | Credits wallet: earn by uploading exams/syllabi, inviting friends, streaks; spend on courses |
 | `#/fiyatlar` | Pricing: per term / monthly, plan picker, comparison |
-| `#/kayit` | Sign-up: school, courses, daily time, plan |
-| `#/katki` | Suggest a course, upload past exams, campus ambassadors |
+| `#/kayit` | Setup: school, courses, final date, daily time; saved on the device |
+| `#/tekrar` | Review: every step you missed in a lesson comes back as a flashcard |
+| `#/katki` | Suggest a course, send past exams, campus ambassadors (opens an email to help@ozard.ai) |
+
+## What is real in this version
+
+- Only **Koç MATH 106 → Kısmi integrasyon** is a playable lesson. Other path nodes and courses are marked *yakında* / *Ocak’ta hazır*.
+- XP, streak, credits, missed-step flashcards and the setup (school, courses, final date) are real but **stored on this device** (`localStorage`). New users start at zero.
+- There is **no backend or payment yet**. Forms open a pre-filled email to help@ozard.ai; plan buttons lead to the free setup. Invite links are not tracked yet, so invite credits are not granted automatically.
 
 ## Where things live
 
@@ -42,7 +49,7 @@ src/
 
 Lessons are data, so new ones can be generated from past exams and reviewed by student checkers without touching the UI. Add an entry to `src/data/lessons.ts` and link it from a path node with `lessonId`.
 
-`state/progress.tsx` keeps progress in `localStorage`. To connect a backend, replace its `load`/`save` and the actions (`addXp`, `completeLesson`, `unlockCourse`) with API calls; pages don't need to change.
+`state/progress.tsx` keeps progress in `localStorage`. To connect a backend, replace its `load`/`save` and the actions (`addXp`, `finishLesson`, `unlockCourse`, `resolveCard`, `saveSetup`) with API calls; pages don't need to change.
 
 ## Mobile apps
 

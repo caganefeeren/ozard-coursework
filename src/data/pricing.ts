@@ -32,17 +32,17 @@ export const recommendation: Record<number, { name: string; why: string }> = {
 
 export const credits = {
   coursePrice: 20,
+  streakBonus: 3,
   earn: [
     { id: 'exam', title: 'Çıkmış sınav yükle', detail: 'Ekibimiz onaylayınca. Cevap anahtarı varsa +3 daha.', amount: 5 },
     { id: 'syllabus', title: 'Syllabus yükle', detail: 'Bu dönemin ders izlencesi, ders başına bir kez.', amount: 2 },
     { id: 'invite', title: 'Arkadaşını davet et', detail: 'Arkadaşın ilk dersini bitirince ikinize de.', amount: 5 },
-    { id: 'streak', title: 'Serini koru', detail: 'Her 7 günlük seride bir.', amount: 3 },
+    { id: 'streak', title: 'Serini koru', detail: 'Her 7 günlük seride bir. Seri, gün içinde bir ders bitirince sayılır.', amount: 3 },
   ],
   rules: [
     'Krediler paraya çevrilmez, başkasına aktarılmaz.',
     'Kredi ile açılan ders, açıldığı dönemin sonuna kadar geçerli.',
     'Yüklemeler onaylanınca kredi verilir. Aynı sınav iki kez sayılmaz.',
-    'Dönem başına en fazla [SINIR] kredi kazanılabilir.',
   ],
 };
 

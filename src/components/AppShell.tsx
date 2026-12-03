@@ -13,10 +13,10 @@ export const CoinIcon = ({ size = 17, ring = '#4E9BF0', mark = '#FFFFFF' }: { si
 );
 
 export function Stats() {
-  const { progress } = useProgress();
+  const { progress, streak } = useProgress();
   return (
     <div className="stats">
-      <span title="Günlük seri" style={{ color: 'var(--orange)' }}><FlameIcon />{progress.streak}</span>
+      <span title="Günlük seri" style={{ color: 'var(--orange)' }}><FlameIcon />{streak}</span>
       <span title="XP" style={{ color: 'var(--purple)' }}><BoltIcon />{progress.xp.toLocaleString('tr-TR')}</span>
       <Link to="/kredi" title="Kredi" style={{ color: 'var(--blue)' }}><CoinIcon />{progress.credits}</Link>
     </div>
@@ -25,6 +25,7 @@ export function Stats() {
 
 /** Logged-in app layout: top bar on all sizes, bottom tab bar on phones (as a native app would have). */
 export function AppShell({ title, back, children }: { title?: ReactNode; back?: { to: string; label: string }; children: ReactNode }) {
+  const { progress } = useProgress();
   return (
     <div className="app">
       <header className="appbar">
@@ -45,8 +46,8 @@ export function AppShell({ title, back, children }: { title?: ReactNode; back?: 
       <nav className="tabbar" aria-label="Uygulama">
         <NavLink to="/yol/koc-math106"><TabIcon d="M4 20c4-1 4-6 8-7s4-6 8-7" />Yol</NavLink>
         <NavLink to="/dersler" end><TabIcon d="M5 4h4v16H5zM11 4h4v16h-4zM17 5l3-1 2 15-3 1z" />Dersler</NavLink>
+        <NavLink to="/tekrar" style={{ position: 'relative' }}><TabIcon d="M4 7h12v13H4zM8 4h12v13" />Tekrar{progress.missed.length > 0 && <span style={{ position: 'absolute', top: 2, right: '28%', minWidth: 16, height: 16, borderRadius: 99, background: 'var(--red)', color: '#fff', fontSize: 10, fontWeight: 700, display: 'grid', placeItems: 'center' }}>{progress.missed.length}</span>}</NavLink>
         <NavLink to="/kredi"><TabIcon d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 9.5h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15" />Kredi</NavLink>
-        <NavLink to="/kayit"><TabIcon d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-7 8-7s8 3 8 7" />Profil</NavLink>
       </nav>
     </div>
   );

@@ -10,6 +10,7 @@ import Credits from './pages/Credits';
 import Pricing from './pages/Pricing';
 import Signup from './pages/Signup';
 import Contribute from './pages/Contribute';
+import Review from './pages/Review';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/fiyatlar" element={<Pricing />} />
           <Route path="/kayit" element={<Signup />} />
           <Route path="/katki" element={<Contribute />} />
+          <Route path="/tekrar" element={<Review />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

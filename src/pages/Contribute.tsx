@@ -6,7 +6,18 @@ import { universities } from '../data/courses';
 export default function Contribute() {
   const [mode, setMode] = useState<'suggest' | 'upload'>('suggest');
   const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({ uni: universities[0].name, code: '', exam: 'Final', email: '', kind: 'Çıkmış sınav' });
   const upload = mode === 'upload';
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+
+  // No backend yet: hand the request to the user's mail app, addressed to Ozard's real inbox.
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = upload ? `Ozard Sınav yükleme: ${form.code} (${form.kind})` : `Ozard Sınav ders isteği: ${form.code}`;
+    const body = [`Üniversite: ${form.uni}`, `Ders: ${form.code}`, `Sınav: ${form.exam}`, upload ? `Tür: ${form.kind}` : '', `E-posta: ${form.email}`, upload ? '\nDosyaları bu e-postaya ekliyorum.' : ''].filter(Boolean).join('\n');
+    window.location.href = `mailto:help@ozard.ai?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
+  };
 
   return (
     <SitePage>
@@ -26,9 +37,9 @@ export default function Contribute() {
             {sent ? (
               <div className="center" style={{ marginTop: 24 }}>
                 <Mascot size={72} />
-                <p className="serif" style={{ margin: '10px 0 0', fontSize: 26 }}>Teşekkürler, aldık.</p>
+                <p className="serif" style={{ margin: '10px 0 0', fontSize: 26 }}>E-postan hazır.</p>
                 <p className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>
-                  {upload ? 'Dosyalarına bakacağız. Onaylanınca kredilerin hesabına geçecek: sınav başına 5, syllabus için 2.' : 'Bu ders için istekleri topluyoruz. Açılınca ilk sen öğreneceksin.'}
+                  {upload ? 'E-posta uygulamanda açılan taslağa dosyaları ekleyip gönder. Onaylanınca kredin tanımlanır: sınav başına 5, syllabus için 2.' : 'E-posta uygulamanda açılan taslağı gönder. Ders açılınca sana yazarız.'} Taslak açılmadıysa help@ozard.ai adresine yazabilirsin.
                 </p>
                 <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
                   <button className="btn btn-oz" onClick={() => setSent(false)}>Bir tane daha</button>
@@ -36,29 +47,25 @@ export default function Contribute() {
                 </div>
               </div>
             ) : (
-              <form style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }} onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
+              <form style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12, textAlign: 'left' }} onSubmit={submit}>
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Üniversite
-                  <select className="input">{universities.map((u) => <option key={u.id}>{u.name}</option>)}<option>Başka bir üniversite</option></select>
+                  <select className="input" value={form.uni} onChange={set('uni')}>{universities.map((u) => <option key={u.id}>{u.name}</option>)}<option>Başka bir üniversite</option></select>
                 </label>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 12 }}>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Ders kodu<input className="input" placeholder="MATH 102" required /></label>
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Sınav<select className="input"><option>Final</option><option>Midterm I</option><option>Midterm II</option><option>Hepsi</option></select></label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Ders kodu<input className="input" placeholder="MATH 102" required value={form.code} onChange={set('code')} /></label>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Sınav<select className="input" value={form.exam} onChange={set('exam')}><option>Final</option><option>Midterm I</option><option>Midterm II</option><option>Hepsi</option></select></label>
                 </div>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>E-posta<input className="input" type="email" placeholder="ad@ku.edu.tr" required /></label>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>E-posta<input className="input" type="email" placeholder="ad@ku.edu.tr" required value={form.email} onChange={set('email')} /></label>
                 {upload && (
                   <>
                     <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: 'var(--muted)' }}>Ne yüklüyorsun?
-                      <select className="input"><option>Çıkmış sınav · +5 kredi</option><option>Cevap anahtarı · +3 kredi</option><option>Syllabus · +2 kredi</option></select>
+                      <select className="input" value={form.kind} onChange={set('kind')}><option value="Çıkmış sınav">Çıkmış sınav · +5 kredi</option><option value="Syllabus">Syllabus · +2 kredi</option></select>
                     </label>
-                    <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center', border: '1.5px dashed #C9D9EE', borderRadius: 16, padding: 24, background: '#F7FAFE', cursor: 'pointer' }}>
-                      <span style={{ fontSize: 15, fontWeight: 500 }}>Dosyaları seç</span>
-                      <span style={{ fontSize: 12, color: 'var(--faint)' }}>PDF, fotoğraf ya da Word</span>
-                      <input type="file" multiple accept=".pdf,.doc,.docx,image/*" className="sr-only" />
-                    </label>
+                    <p style={{ margin: 0, borderRadius: 16, padding: 16, background: '#F7FAFE', border: '1.5px dashed #C9D9EE', fontSize: 14, lineHeight: 1.55, color: 'var(--muted)' }}>Gönder’e basınca e-posta uygulaman açılır; PDF ya da fotoğrafları oraya eklersin.</p>
                     <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--faint)' }}>Sadece paylaşma hakkın olan dosyaları yükle. Kâğıtlardaki ad ve öğrenci numarası gibi bilgileri sil.</p>
                   </>
                 )}
-                <button className="btn btn-chunk-dark chunk" type="submit" style={{ marginTop: 4 }}>{upload ? 'Yükle' : 'Öner'}</button>
+                <button className="btn btn-chunk-dark chunk" type="submit" style={{ marginTop: 4 }}>{upload ? 'E-postayla gönder' : 'Öner'}</button>
               </form>
             )}
           </div>
@@ -69,15 +76,15 @@ export default function Contribute() {
         <div className="grain-navy center" style={{ maxWidth: 1040, margin: '0 auto', borderRadius: 28, padding: '56px 32px', color: '#fff' }}>
           <h2 className="h-2">Kampüsünde Ozard’ı<br />sen başlat.</h2>
           <p style={{ margin: '16px auto 0', maxWidth: 520, fontSize: 15, lineHeight: 1.6, color: 'rgba(255,255,255,0.75)' }}>Kulüplerle çalış, bölümünün çıkmış sınavlarını topla, arkadaşlarına indirim kodu dağıt. Koç, Boğaziçi ve İTÜ’de başlıyoruz.</p>
-          <div style={{ margin: '28px auto 0', maxWidth: 720, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, textAlign: 'left' }}>
-            {[['Aylık ücret', '[ÜCRET]'], ['Davet primi', '[PRİM]'], ['Kulüp desteği', '[KREDİ]'], ['Ozard', '[KOŞUL]']].map(([k, v]) => (
+          <div style={{ margin: '28px auto 0', maxWidth: 720, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, textAlign: 'left' }}>
+            {[['Ne yaparsın', 'Bölüm kulüpleriyle tanıtım, çıkmış sınav toplama, ilk kullanıcıları getirme.'], ['Kimleri arıyoruz', 'Koç, Boğaziçi ve İTÜ’de kampüste tanınan, çalışmayı seven öğrenciler.'], ['Karşılığı', 'Ücret ve koşulları başvurudan sonra birebir konuşuyoruz.']].map(([k, v]) => (
               <div key={k} style={{ borderRadius: 14, padding: 14, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.15)' }}>
                 <p style={{ margin: 0, fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>{k}</p>
-                <p style={{ margin: '4px 0 0', fontSize: 15 }}>{v}</p>
+                <p style={{ margin: '4px 0 0', fontSize: 15, lineHeight: 1.5 }}>{v}</p>
               </div>
             ))}
           </div>
-          <Link to="/kayit" className="btn btn-lg btn-oz" style={{ marginTop: 30 }}>Elçi olmak için başvur</Link>
+          <a href={`mailto:help@ozard.ai?subject=${encodeURIComponent('Kampüs elçiliği başvurusu')}&body=${encodeURIComponent('Ad soyad:\nÜniversite ve bölüm:\nDahil olduğun kulüpler:\nNeden sen:')}`} className="btn btn-lg btn-oz" style={{ marginTop: 30 }}>Elçi olmak için başvur</a>
         </div>
       </section>
     </SitePage>

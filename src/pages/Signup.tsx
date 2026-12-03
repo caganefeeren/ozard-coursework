@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mascot } from '../components/Site';
 import { courses, universities, type UniId } from '../data/courses';
+import { daysUntil, formatDate, today, useProgress } from '../state/progress';
 
-const times: [string, string][] = [['30 dk', 'hafif'], ['45 dk', 'önerilen'], ['1 saat', 'yoğun'], ['2 saat', 'son hafta']];
+const times: [number, string, string][] = [[30, '30 dk', 'hafif'], [45, '45 dk', 'önerilen'], [60, '1 saat', 'yoğun'], [120, '2 saat', 'son hafta']];
 
 const rowStyle = (on: boolean): React.CSSProperties => ({
   display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', height: 52, padding: '0 16px',
@@ -13,15 +14,22 @@ const rowStyle = (on: boolean): React.CSSProperties => ({
 
 export default function Signup() {
   const navigate = useNavigate();
+  const { progress, saveSetup } = useProgress();
   const [step, setStep] = useState(1);
-  const [uni, setUni] = useState<UniId | null>(null);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [time, setTime] = useState<string | null>(null);
+  const [uni, setUni] = useState<UniId | null>(progress.uni);
+  const [picked, setPicked] = useState<string[]>(progress.courses);
+  const [time, setTime] = useState<number | null>(progress.dailyMinutes);
+  const [examDate, setExamDate] = useState<string>(progress.examDate ?? '');
 
   const uniCourses = courses.filter((c) => c.uni === uni && c.status !== 'soon');
-  const ok = step === 1 ? !!uni : step === 2 ? picked.length > 0 : step === 3 ? !!time : true;
+  const dateOk = !examDate || (daysUntil(examDate) ?? -1) >= 0;
+  const ok = step === 1 ? !!uni : step === 2 ? picked.length > 0 : step === 3 ? !!time && dateOk : true;
   const plan = picked.length <= 1 ? 'tek sınav' : picked.length === 2 ? 'Premium 2' : picked.length <= 4 ? 'Premium 4' : 'Sınırsız';
-  const finish = () => navigate('/yol/koc-math106');
+  const finish = () => {
+    saveSetup({ uni, courses: picked, dailyMinutes: time, examDate: examDate || null });
+    navigate(picked.includes('koc-math106') || !picked.length ? '/yol/koc-math106' : `/ders/${picked[0]}`);
+  };
+  const days = daysUntil(examDate || null);
 
   return (
     <div className="sky" style={{ minHeight: '100dvh', position: 'relative', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -72,11 +80,15 @@ export default function Signup() {
 
           {step === 3 && (
             <>
-              <h1 className="serif" style={{ margin: '16px 0 0', fontSize: 32 }}>Günde ne kadar?</h1>
-              <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Planı finale kalan güne göre kuralım.</p>
-              <div style={{ marginTop: 18, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
-                {times.map(([label, meta]) => (
-                  <button key={label} style={{ ...rowStyle(time === label), flexDirection: 'column', justifyContent: 'center', height: 76 }} onClick={() => setTime(label)}>
+              <h1 className="serif" style={{ margin: '16px 0 0', fontSize: 32 }}>Final ne zaman?</h1>
+              <label style={{ display: 'block', marginTop: 16, textAlign: 'left', fontSize: 13, color: 'var(--muted)' }}>Final tarihin
+                <input type="date" className="input" min={today()} value={examDate} onChange={(e) => setExamDate(e.target.value)} style={{ marginTop: 6 }} />
+              </label>
+              <p style={{ margin: '6px 0 0', fontSize: 12, textAlign: 'left', color: dateOk ? 'var(--faint)' : 'var(--red)' }}>{!dateOk ? 'Geçmiş bir tarih seçtin.' : examDate ? `${days} gün kaldı.` : 'Bilmiyorsan boş bırak, sonra eklersin.'}</p>
+              <p style={{ margin: '18px 0 0', fontSize: 13, textAlign: 'left', color: 'var(--muted)' }}>Günde ne kadar çalışabilirsin?</p>
+              <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
+                {times.map(([mins, label, meta]) => (
+                  <button key={label} style={{ ...rowStyle(time === mins), flexDirection: 'column', justifyContent: 'center', height: 70 }} onClick={() => setTime(mins)}>
                     <span className="serif" style={{ fontSize: 22 }}>{label}</span><span style={{ fontSize: 12, color: 'var(--faint)' }}>{meta}</span>
                   </button>
                 ))}
@@ -87,15 +99,13 @@ export default function Signup() {
           {step === 4 && (
             <>
               <h1 className="serif" style={{ margin: '16px 0 0', fontSize: 32 }}>Planın hazır.</h1>
-              <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{universities.find((u) => u.id === uni)?.short} · günde {time} · önerimiz {plan}</p>
+              <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>{universities.find((u) => u.id === uni)?.short} · günde {times.find((t) => t[0] === time)?.[1]}{examDate ? ` · final ${formatDate(examDate)}` : ''}</p>
               <div className="dash-list" style={{ marginTop: 10, textAlign: 'left' }}>
-                {picked.map((id) => <div key={id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, padding: '12px 2px' }}><span>{courses.find((c) => c.id === id)?.code} · Final</span><span style={{ color: 'var(--faint)' }}>İlk konu ücretsiz</span></div>)}
+                {picked.map((id) => <div key={id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, padding: '12px 2px' }}><span>{courses.find((c) => c.id === id)?.code} · Final</span><span style={{ color: 'var(--faint)' }}>{id === 'koc-math106' ? 'İlk dersler açık' : 'Ocak’ta açılıyor'}</span></div>)}
               </div>
-              <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <button className="btn btn-oz" onClick={finish}>Google ile devam et</button>
-                <button className="btn btn-oz" onClick={finish}>Apple ile devam et</button>
-              </div>
-              <p style={{ margin: '14px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--faint)' }}>Devam ederek Kullanım Koşulları’nı ve Gizlilik Politikası’nı kabul edersin.</p>
+              <p style={{ margin: '14px 0 0', fontSize: 14, lineHeight: 1.55, color: 'var(--text)', textAlign: 'left' }}>Önerdiğimiz plan: <b>{plan}</b>. İlk dersler ücretsiz; ödeme yalnızca bir paketi açarken.</p>
+              <button className="btn btn-chunk-dark chunk btn-block" style={{ marginTop: 16, height: 54 }} onClick={finish}>Planımı kaydet</button>
+              <p style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--faint)' }}>Bu sürümde ilerlemen bu cihazda saklanır. Hesapla giriş yakında.</p>
             </>
           )}
 
