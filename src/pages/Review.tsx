@@ -13,7 +13,7 @@ export default function Review() {
 
   const cards = progress.missed
     .map((m) => ({ m, lesson: findLesson(m.lessonId) }))
-    .filter((c) => c.lesson && c.lesson.steps[c.m.step]);
+    .filter((c) => c.lesson?.steps[c.m.step]?.review);
   const card = cards.length ? cards[skip % cards.length] : null;
 
   return (
@@ -28,7 +28,7 @@ export default function Review() {
           </div>
         ) : (() => {
           const step = card.lesson!.steps[card.m.step];
-          const answer = step.options[step.correct];
+          const answer = step.review!;
           return (
             <>
               <p className="muted" style={{ margin: 0, fontSize: 14 }}>{cards.length} kart · {card.lesson!.title}</p>
@@ -38,13 +38,13 @@ export default function Review() {
                 {!flipped ? (
                   <>
                     <p className="serif" style={{ margin: '12px 0 0', fontSize: 26, lineHeight: 1.2 }}>{step.prompt}</p>
-                    <div className="expr" style={{ width: '100%' }}>{step.expr.map((p, i) => <span key={i} className={p.c ?? ''}>{p.t}</span>)}</div>
+                    <div className="expr" style={{ width: '100%' }}>{step.expr ? step.expr.map((p, i) => <span key={i} className={p.c ?? ''}>{p.t}</span>) : card.lesson!.problem}</div>
                     <p className="muted" style={{ marginTop: 'auto', paddingTop: 16, fontSize: 13 }}>Önce kafandan cevapla, sonra karta dokun.</p>
                   </>
                 ) : (
                   <>
-                    <p className="serif" style={{ margin: '12px 0 0', fontSize: 30, color: 'var(--green-dark)' }}>{answer.text}</p>
-                    <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.6, color: 'var(--text)' }}>{answer.feedback}</p>
+                    <p className="serif" style={{ margin: '12px 0 0', fontSize: 30, color: 'var(--green-dark)' }}>{answer.answer}</p>
+                    <p style={{ margin: '14px 0 0', fontSize: 16, lineHeight: 1.6, color: 'var(--text)' }}>{answer.why}</p>
                   </>
                 )}
               </button>
