@@ -1,0 +1,7 @@
+{
+  "appId": "ai.ozard.course",
+  "appName": "Ozard Sınav",
+  "webDir": "dist",
+  "ios": { "contentInset": "always" },
+  "android": { "allowMixedContent": false }
+}
